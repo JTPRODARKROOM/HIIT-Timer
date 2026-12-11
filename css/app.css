@@ -25,6 +25,7 @@ body:after{width:42vw;height:42vw;min-width:300px;min-height:300px;bottom:-18vw;
 .fig-head{fill:var(--fig,#f4f5fa)}
 .fig-shadow{fill:#000;opacity:.35}
 .fig-prop line{stroke:var(--c);stroke-width:9;stroke-linecap:round}.fig-prop.fig-back{opacity:.5}
+.fig-plate circle{fill:var(--bg);stroke:var(--c);stroke-width:6}.fig-plate circle+circle{fill:var(--c);stroke:none}
 .fig-bench rect{fill:rgba(255,255,255,.28)}.fig-bench line{stroke:rgba(255,255,255,.28);stroke-width:5;stroke-linecap:round}
 
 /* layout */
@@ -66,6 +67,29 @@ body:after{width:42vw;height:42vw;min-width:300px;min-height:300px;bottom:-18vw;
 .again{display:flex;align-items:center;gap:12px;border-radius:20px;padding:16px 16px;margin-top:16px}
 .again-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);flex:none}.again-ic svg{width:20px}
 .again small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.again b{font-size:16px}
+
+/* weekly schedule */
+.week{margin-bottom:16px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day{display:grid;justify-items:center;gap:4px;padding:8px 0;border-radius:12px;border:1px solid transparent;min-width:0}
+.day small{font-size:11px;line-height:16px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.day i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);border:2px solid var(--c);color:#081006}
+.day i svg{width:12px;height:12px}.day.done i{background:var(--c)}
+.day b{font-size:11px;line-height:16px;font-weight:700;color:var(--soft);white-space:nowrap}
+.day.rest{--c:#6d7080}.day.rest i{border-style:dashed;background:none}.day.rest b{color:var(--muted)}
+.day.today{background:rgba(255,255,255,.07);border-color:var(--line-strong)}.day.today small,.day.today b{color:var(--text)}
+a.day:hover{background:rgba(255,255,255,.06)}
+.today-row .eyebrow{color:var(--c)}
+.today-row{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+
+/* muscle map */
+.mm{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px;border-radius:16px;border:1px solid var(--line);background:#0d0e13;margin-bottom:12px}
+.mm-view{margin:0;display:grid;justify-items:center;gap:4px}.mm-view svg{width:100%;max-width:132px;height:auto;display:block}
+.mm-view figcaption{font-size:11px;line-height:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mm-body circle,.mm-body rect,.mm-body polygon{fill:#23252e}.mm-body polyline{fill:none;stroke:#23252e;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.mm-body polyline.leg{stroke-width:21}
+.mm-m{fill:#343743}.mm-m.on1{fill:var(--c)}.mm-m.on2{fill:color-mix(in srgb,var(--c) 45%,#23252e)}
+.mm-key{grid-column:1/-1;display:flex;justify-content:center;gap:16px;font-size:12px;line-height:16px;color:var(--muted);font-weight:600}
+.mm-key span{display:inline-flex;align-items:center;gap:8px}.mm-key i{width:12px;height:12px;border-radius:4px;background:var(--c)}.mm-key .k2{background:color-mix(in srgb,var(--c) 45%,#23252e)}
 
 /* category */
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

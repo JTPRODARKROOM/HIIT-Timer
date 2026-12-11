@@ -1,7 +1,7 @@
 /* App: screens (home → category → plan → player), plan editing and the workout timer. */
 (function () {
   "use strict";
-  const { CATEGORIES, EXERCISES, PLANS } = window.HIIT_DATA;
+  const { CATEGORIES, EXERCISES, PLANS, WEEK } = window.HIIT_DATA;
   const EX = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
   const CAT = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
   const $ = (s, r) => (r || document).querySelector(s);
@@ -74,8 +74,9 @@
     return { steps, work };
   }
   const planSeconds = plan => buildSteps(plan, 0).steps.reduce((a, s) => a + estimate(s), 0);
+  const repTxt = it => (it.lo && it.lo < it.reps ? `${it.lo}–${it.reps}` : String(it.reps));
   const itemSummary = it => {
-    const w = it.mode === "reps" ? `${it.reps} reps` : `${it.work} sec`;
+    const w = it.mode === "reps" ? `${repTxt(it)} reps` : `${it.work} sec`;
     return `${it.sets > 1 ? it.sets + " × " : ""}${w}${it.kg ? " · " + it.kg + " kg" : ""}${it.rest ? " · rest " + it.rest + " sec" : ""}`;
   };
 
@@ -107,11 +108,32 @@
     const wk = store.history.filter(h => h.t >= start);
     return { count: wk.length, mins: Math.round(wk.reduce((a, h) => a + h.secs, 0) / 60), total: store.history.length };
   }
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function weekCard() {
+    const now = new Date(), today = now.getDay();
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((today + 6) % 7)).getTime();
+    const short = p => (!p ? "Rest" : p.cat === "weights" ? p.name.split(/[ ·]/)[0] : CAT[p.cat].name);
+    const chips = [1, 2, 3, 4, 5, 6, 0].map((d, i) => {
+      const p = WEEK[d] && getPlan(WEEK[d]), from = monday + i * 864e5;
+      const done = store.history.some(h => h.t >= from && h.t < from + 864e5);
+      const cls = `day${d === today ? " today" : ""}${done ? " done" : ""}${p ? "" : " rest"}`;
+      const inner = `<small>${DAYS[d].slice(0, 3)}</small><i>${done ? ICON.check : ""}</i><b>${short(p)}</b>`;
+      return p ? `<a class="${cls}" href="#/p/${p.id}" style="--c:${CAT[p.cat].color}" aria-label="${DAYS[d]}: ${esc(p.name)}">${inner}</a>` : `<span class="${cls}" aria-label="${DAYS[d]}: rest day">${inner}</span>`;
+    }).join("");
+    const tp = WEEK[today] && getPlan(WEEK[today]);
+    const todayRow = tp
+      ? `<a class="today-row" href="#/p/${tp.id}" style="--c:${CAT[tp.cat].color}"><span class="thumb lg" data-fig="${EX[tp.items[0].ex].anim}"></span>
+          <span class="item-txt"><small class="eyebrow">Today · ${DAYS[today]}</small><b>${esc(tp.name)}</b><small>${fmtMin(planSeconds(tp))} · ${tp.items.length} exercises</small></span><span class="cat-go">${ICON.chev}</span></a>`
+      : `<div class="today-row"><span class="thumb lg fin">${ICON.check}</span><span class="item-txt"><small class="eyebrow">Today · ${DAYS[today]}</small><b>Rest day</b><small>Walk, stretch and sleep well. Muscles grow today.</small></span></div>`;
+    return `<section class="card glass week"><div class="section-head"><div class="section-title">Your week</div><span class="pill">4 gym · 2 HIIT · 1 rest</span></div>
+      <div class="days">${chips}</div>${todayRow}</section>`;
+  }
   function viewHome() {
     const st = weekStats(), last = store.history[store.history.length - 1], lastPlan = last && getPlan(last.plan);
     app.innerHTML = `<main class="page">${topbar(null, "", `<button class="icon-btn" data-act="library" aria-label="Exercise library">${ICON.list}</button><button class="icon-btn install" id="install" data-act="install" aria-label="Install app" hidden>${ICON.install}</button>`)}
       <section class="hello"><div class="eyebrow">Your training</div><h1>What are we<br>training today?</h1>
-        <p class="sub">Pick a style, choose a plan, and follow the coach.</p></section>
+        <p class="sub">Follow your week, or pick any plan below.</p></section>
+      ${weekCard()}
       <section class="cats">${CATEGORIES.map(c => `<a class="cat glass" href="#/c/${c.id}" style="--c:${c.color}">
         <div class="cat-fig" data-fig="${CAT_FIG[c.id]}"></div>
         <div class="cat-txt"><div class="eyebrow">${c.tag}</div><h2>${c.name}</h2><p>${c.blurb}</p>
@@ -223,7 +245,7 @@
       <div class="ex-fig" data-fig="${e.anim}"></div>
       <div class="ex-info"><div class="eyebrow">${CAT[e.cat].name}${e.equip ? " · " + e.equip : ""}</div><h2>${esc(e.name)}</h2><p class="lead">${esc(e.desc)}</p>
         <button class="btn voice-btn" data-act="speak" data-ex="${e.id}">${ICON.voice}Listen to the coach</button>
-        <div class="section-title">Muscles worked</div><div class="chips">${e.muscles.map(m => `<span class="pill on">${esc(m)}</span>`).join("")}</div>
+        <div class="section-title">Muscles worked</div>${MuscleMap.svg(e.muscles)}<div class="chips">${e.muscles.map(m => `<span class="pill on">${esc(m)}</span>`).join("")}</div>
         <div class="section-title">How to do it</div><ol class="steps">${e.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
         <div class="tip"><b>Coach tip</b>${esc(e.tip)}</div></div></div>`, "wide", onClose);
   }
@@ -295,7 +317,7 @@
         <button class="chip p-more" id="pMore" data-act="p-more" hidden>${ICON.plus}15 seconds rest</button>
       </div><aside class="p-side">
         <div class="nextcard glass" id="pNext"></div>
-        <div class="card glass p-listcard"><div class="section-head"><div class="section-title">Session map</div><span class="pill">${P.work.length} sets</span></div><ol class="p-list" id="pList">${P.work.map(w => `<li data-n="${w.n}"><span class="num">${plan.rounds > 1 ? w.round + "." : ""}${w.idx + 1}</span><b>${esc(w.ex.name)}</b><small>${w.sets > 1 ? `Set ${w.set} of ${w.sets} · ` : ""}${w.dur != null ? w.dur + " sec" : w.item.reps + " reps"}</small></li>`).join("")}</ol></div>
+        <div class="card glass p-listcard"><div class="section-head"><div class="section-title">Session map</div><span class="pill">${P.work.length} sets</span></div><ol class="p-list" id="pList">${P.work.map(w => `<li data-n="${w.n}"><span class="num">${plan.rounds > 1 ? w.round + "." : ""}${w.idx + 1}</span><b>${esc(w.ex.name)}</b><small>${w.sets > 1 ? `Set ${w.set} of ${w.sets} · ` : ""}${w.dur != null ? w.dur + " sec" : repTxt(w.item) + " reps"}</small></li>`).join("")}</ol></div>
       </aside></div>
       <div class="p-done" id="pDone" hidden></div></div>`;
     P.fig = Figure.mount($("#pFig"), P.steps[0].ex.anim);
@@ -425,7 +447,7 @@
     const st = P.steps[P.i], timed = st.dur != null;
     const frac = timed ? 1 - P.remaining / (P.dur || 1) : 1;
     $("#pRing").style.strokeDashoffset = String(100 - clamp(frac, 0, 1) * 100);
-    const tt = timed ? fmtClock(P.remaining) : `${st.item.reps}<small>reps</small>`;
+    const tt = timed ? fmtClock(P.remaining) : `${repTxt(st.item)}<small>reps</small>`;
     if (tt !== P.shown) { P.shown = tt; $("#pTimer").innerHTML = tt; }
     if (!timed) $("#pSub").textContent = subText(st) + ` · ${fmt(P.up || 0)}`;
     let done = 0; for (let k = 0; k < P.i; k++) done += estimate(P.steps[k]);
@@ -450,7 +472,7 @@
     $("#pSound").innerHTML = S.voice || S.fx ? ICON.sound : ICON.mute;
     /* "next" card: the exercise after the one on screen */
     const after = P.work[cur.n + 1];
-    $("#pNext").innerHTML = after ? `<span class="thumb lg" data-fig="${after.ex.anim}"></span><span class="item-txt"><small>${isWork ? "Next" : "Then"}</small><b>${esc(after.ex.name)}</b><small>${after.sets > 1 ? `Set ${after.set} of ${after.sets} · ` : ""}${after.dur != null ? after.dur + " sec" : after.item.reps + " reps"}${after.round !== cur.round ? ` · Round ${after.round}` : ""}</small></span>`
+    $("#pNext").innerHTML = after ? `<span class="thumb lg" data-fig="${after.ex.anim}"></span><span class="item-txt"><small>${isWork ? "Next" : "Then"}</small><b>${esc(after.ex.name)}</b><small>${after.sets > 1 ? `Set ${after.set} of ${after.sets} · ` : ""}${after.dur != null ? after.dur + " sec" : repTxt(after.item) + " reps"}${after.round !== cur.round ? ` · Round ${after.round}` : ""}</small></span>`
       : `<span class="thumb lg fin">${ICON.check}</span><span class="item-txt"><small>${isWork ? "Next" : "Then"}</small><b>Finish</b><small>Last one — give it everything</small></span>`;
     if (P.nextFig) P.nextFig.destroy();
     P.nextFig = after ? Figure.mount($("#pNext .thumb"), after.ex.anim, { fps: 24 }) : null;

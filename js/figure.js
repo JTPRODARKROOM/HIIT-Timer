@@ -32,6 +32,25 @@
   const JAB = mod(GUARD, { H: [108, 47], N: [104, 64], RE: [128, 64], RH: [154, 62] });
   const CROSS = mod(GUARD, { H: [112, 48], N: [108, 64], P: [102, 114], LE: [130, 66], LH: [156, 64], LK: [92, 148], LF: [78, 180] });
   const TAU = Math.PI * 2;
+  /* gym poses */
+  const SEAT = pose([93, 64], [92, 82], [90, 134], [90, 108], [108, 124], [90, 108], [108, 124], [126, 136], [128, 180], [126, 136], [128, 180]);
+  const ROW = pose([85, 66], [84, 84], [80, 136], [112, 100], [140, 104], [112, 100], [140, 104], [118, 128], [154, 142], [118, 128], [154, 142]);
+  const INCL = pose([50, 82], [62, 96], [98, 140], [78, 118], [76, 94], [78, 118], [76, 94], [132, 142], [136, 180], [132, 142], [136, 180]);
+  const SPLIT = pose([94, 42], [94, 60], [92, 112], [93, 86], [95, 110], [93, 86], [95, 110], [72, 146], [48, 140], [108, 146], [106, 182]);
+  const PRONE = pose([152, 128], [136, 134], [86, 134], [140, 150], [154, 142], [140, 150], [154, 142], [48, 138], [14, 140], [48, 138], [14, 140]);
+  const PRESS = pose([30, 96], [40, 112], [70, 150], [56, 134], [70, 152], [56, 134], [70, 152], [88, 118], [122, 108], [88, 118], [122, 108]);
+  const THRUST = pose([46, 124], [60, 134], [100, 160], [78, 148], [98, 152], [78, 148], [98, 152], [134, 142], [140, 182], [134, 142], [140, 182]);
+  const HANG = pose([105, 36], [100, 52], [100, 104], [100, 28], [100, 6], [100, 28], [100, 6], [100, 140], [100, 174], [100, 140], [100, 174]);
+  const GEAR = {
+    seat: '<rect x="66" y="142" width="50" height="8" rx="3"/><line x1="78" y1="150" x2="78" y2="184"/><line x1="104" y1="150" x2="104" y2="184"/>',
+    rowSeat: '<rect x="58" y="144" width="46" height="8" rx="3"/><line x1="80" y1="152" x2="80" y2="184"/><line x1="160" y1="124" x2="160" y2="160"/>',
+    incline: '<line x1="44" y1="92" x2="96" y2="152" style="stroke-width:8px"/><line x1="96" y1="152" x2="124" y2="152" style="stroke-width:8px"/><line x1="62" y1="116" x2="62" y2="184"/><line x1="112" y1="154" x2="112" y2="184"/>',
+    box: '<rect x="26" y="146" width="44" height="8" rx="3"/><line x1="36" y1="154" x2="36" y2="184"/><line x1="60" y1="154" x2="60" y2="184"/>',
+    sled: '<line x1="24" y1="92" x2="72" y2="162" style="stroke-width:8px"/><line x1="72" y1="162" x2="96" y2="162" style="stroke-width:8px"/><line x1="52" y1="134" x2="52" y2="184"/>',
+    thrust: '<rect x="26" y="140" width="40" height="10" rx="3"/><line x1="34" y1="150" x2="34" y2="184"/><line x1="58" y1="150" x2="58" y2="184"/>',
+    pullBar: '<line x1="64" y1="4" x2="136" y2="4" style="stroke-width:6px"/><line x1="64" y1="4" x2="64" y2="-10"/><line x1="136" y1="4" x2="136" y2="-10"/>',
+    step: '<rect x="82" y="182" width="36" height="6" rx="2"/>'
+  };
 
   const ANIMS = {
     highKnees: { dur: 520, poses: [HK, swap(HK)] },
@@ -104,7 +123,43 @@
       mod(stand(100), { LE: [104, 32], LH: [84, 38], RE: [104, 32], RH: [84, 38] }),
       mod(stand(100), { LE: [104, 32], LH: [106, 8], RE: [104, 32], RH: [106, 8] })] },
     lateralRaise: { dur: 2200, view: "front", prop: "db", poses: [front(),
-      mod(front(), { LE: [70, 62], LH: [46, 60], RE: [130, 62], RH: [154, 60] })] }
+      mod(front(), { LE: [70, 62], LH: [46, 60], RE: [130, 62], RH: [154, 60] })] },
+    /* ---- gym ---- */
+    barbellSquat: { dur: 2800, prop: "bar", barAt: "N", poses: [
+      mod(stand(100), { LE: [108, 76], LH: [104, 60], RE: [108, 76], RH: [104, 60] }),
+      mod(SQ, { LE: [118, 112], LH: [112, 97], RE: [118, 112], RH: [112, 97] })] },
+    barbellBench: { dur: 2600, prop: "bar", bench: true, poses: [BENCH, mod(BENCH, { LE: [68, 110], LH: [68, 86], RE: [68, 110], RH: [68, 86] })] },
+    inclinePress: { dur: 2400, prop: "db", gear: "incline", poses: [INCL, mod(INCL, { LE: [72, 72], LH: [74, 48], RE: [72, 72], RH: [74, 48] })] },
+    latPulldown: { dur: 2400, prop: "db", gear: "seat", poses: [
+      mod(SEAT, { LE: [100, 56], LH: [106, 30], RE: [100, 56], RH: [106, 30] }),
+      mod(SEAT, { H: [89, 64], N: [89, 82], LE: [98, 106], LH: [106, 80], RE: [98, 106], RH: [106, 80] })] },
+    seatedRow: { dur: 2200, prop: "db", gear: "rowSeat", poses: [
+      mod(ROW, { H: [92, 66], N: [90, 84] }),
+      mod(ROW, { H: [82, 66], N: [82, 84], LE: [72, 110], LH: [98, 108], RE: [72, 110], RH: [98, 108] })] },
+    pushdown: { dur: 1900, prop: "db", poses: [
+      mod(stand(100), { H: [103, 40], LE: [104, 86], LH: [120, 68], RE: [104, 86], RH: [120, 68] }),
+      mod(stand(100), { H: [103, 40], LE: [104, 86], LH: [108, 112], RE: [104, 86], RH: [108, 112] })] },
+    hammerCurl: { dur: 2000, prop: "db1", poses: [stand(100), mod(stand(100), { LH: [112, 62], RH: [112, 62] })] },
+    reverseFly: { dur: 2200, view: "front", prop: "db", poses: [
+      pose([100, 62], [100, 78], [100, 118], [92, 98], [94, 120], [108, 98], [106, 120], [92, 150], [90, 182], [108, 150], [110, 182]),
+      pose([100, 62], [100, 78], [100, 118], [72, 84], [46, 80], [128, 84], [154, 80], [92, 150], [90, 182], [108, 150], [110, 182])] },
+    wristCurl: { dur: 1400, prop: "db", gear: "seat", poses: [
+      mod(SEAT, { H: [100, 70], N: [96, 86], LE: [106, 122], LH: [130, 130], RE: [106, 122], RH: [130, 130] }),
+      mod(SEAT, { H: [100, 70], N: [96, 86], LE: [106, 122], LH: [130, 114], RE: [106, 122], RH: [130, 114] })] },
+    splitSquat: { dur: 2800, prop: "db", gear: "box", poses: [SPLIT,
+      mod(SPLIT, { H: [94, 66], N: [94, 84], P: [90, 136], LE: [93, 110], LH: [95, 134], RE: [93, 110], RH: [95, 134], LK: [70, 166], RK: [122, 150] })] },
+    legExtension: { dur: 2200, gear: "seat", poses: [
+      mod(SEAT, { LE: [84, 110], LH: [92, 136], RE: [84, 110], RH: [92, 136], LF: [122, 178], RF: [122, 178] }),
+      mod(SEAT, { LE: [84, 110], LH: [92, 136], RE: [84, 110], RH: [92, 136], LF: [168, 132], RF: [168, 132] })] },
+    legCurl: { dur: 2200, bench: true, poses: [PRONE, mod(PRONE, { LF: [44, 102], RF: [44, 102] })] },
+    legPress: { dur: 2600, gear: "sled", poses: [PRESS, mod(PRESS, { LK: [96, 125], LF: [132, 120], RK: [96, 125], RF: [132, 120] })] },
+    hipThrust: { dur: 2400, prop: "bar", barAt: "P", gear: "thrust", poses: [THRUST,
+      mod(THRUST, { H: [44, 126], P: [102, 134], LE: [80, 134], LH: [100, 128], RE: [80, 134], RH: [100, 128], LK: [136, 138], RK: [136, 138] })] },
+    calfRaise: { dur: 1600, prop: "db", gear: "step", poses: [stand(100), mod(shift(stand(100), 0, -9), { LF: [100, 180], RF: [100, 180] })] },
+    seatedCalf: { dur: 1600, prop: "db", gear: "seat", poses: [
+      mod(SEAT, { LE: [100, 110], LH: [124, 128], RE: [100, 110], RH: [124, 128] }),
+      mod(SEAT, { LE: [100, 106], LH: [124, 118], RE: [100, 106], RH: [124, 118], LK: [126, 126], RK: [126, 126], LF: [128, 178], RF: [128, 178] })] },
+    hangingKnee: { dur: 2200, gear: "pullBar", poses: [HANG, mod(HANG, { P: [98, 104], LK: [130, 98], LF: [128, 132], RK: [130, 98], RF: [128, 132] })] }
   };
 
   const ease = t => 0.5 - 0.5 * Math.cos(Math.PI * t);
@@ -131,6 +186,7 @@
     const db = (h, cls) => `<g class="fig-prop ${cls || ""}"><line x1="${f(h[0] - 8)}" y1="${f(h[1])}" x2="${f(h[0] + 8)}" y2="${f(h[1])}"/></g>`;
     const shadowX = (LF[0] + RF[0] + P[0]) / 3, lift = Math.max(0, 182 - Math.max(LF[1], RF[1], LH[1], RH[1]));
     let s = `<ellipse class="fig-shadow" cx="${f(shadowX)}" cy="187" rx="${f(Math.max(16, 44 - lift))}" ry="4"/>`;
+    if (anim.gear) s += `<g class="fig-bench">${GEAR[anim.gear]}</g>`;
     if (anim.bench) s += `<g class="fig-bench"><rect x="36" y="142" width="98" height="8" rx="3"/><line x1="48" y1="150" x2="48" y2="184"/><line x1="122" y1="150" x2="122" y2="184"/></g>`;
     const back = isFront ? "fig-limb" : "fig-limb fig-back";
     s += line([[N[0] - so, N[1]], LE, LH], back) + line([[P[0] - ho, P[1]], LK, LF], back);
@@ -140,6 +196,8 @@
     s += `<circle class="fig-head" cx="${f(H[0])}" cy="${f(H[1])}" r="11"/>`;
     s += line([[P[0] + ho, P[1]], RK, RF], "fig-limb") + line([[N[0] + so, N[1]], RE, RH], "fig-limb");
     if (anim.prop === "db") s += (isFront ? db(LH) : "") + db(RH);
+    if (anim.prop === "bar") { const b = anim.barAt === "N" ? [N[0] - 6, N[1] + 2] : anim.barAt === "P" ? [P[0], P[1] - 8] : RH;
+      s += `<g class="fig-plate"><circle cx="${f(b[0])}" cy="${f(b[1])}" r="15"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="3.5"/></g>`; }
     if (anim.prop === "db1") { const x = (LH[0] + RH[0]) / 2, y = (LH[1] + RH[1]) / 2; s += `<g class="fig-prop"><line x1="${f(x)}" y1="${f(y - 9)}" x2="${f(x)}" y2="${f(y + 9)}"/></g>`; }
     return s;
   }
