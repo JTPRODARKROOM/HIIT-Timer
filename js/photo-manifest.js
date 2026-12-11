@@ -1,0 +1,2 @@
+/* Generated: exercises that have a form picture in images/ex/<id>.webp */
+window.EX_PHOTOS = ["barbell-bench-press", "barbell-squat", "bench-press", "bent-over-row", "biceps-curl", "bulgarian-split-squat", "calf-raise", "dumbbell-lunges", "goblet-squat", "hammer-curl", "hanging-knee-raise", "hip-thrust", "incline-press", "jab-cross", "lat-pulldown", "lateral-raise", "leg-curl", "leg-extension", "leg-press", "overhead-press", "plank", "reverse-fly", "romanian-deadlift", "seated-calf-raise", "seated-row", "triceps-extension", "triceps-pushdown", "wrist-curl"];

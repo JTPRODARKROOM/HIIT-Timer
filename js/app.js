@@ -239,10 +239,13 @@
     sheetHost.hidden = true; sheetHost.innerHTML = ""; document.body.classList.remove("has-sheet");
     const cb = sheetOnClose; sheetOnClose = null; if (cb && !silent) cb();
   }
+  const PHOTOS = new Set(window.EX_PHOTOS || []);
   function sheetExercise(exId, onClose) {
     const e = EX[exId]; if (!e) return;
     openSheet(`<div class="ex-sheet" style="--c:${CAT[e.cat].color}">
-      <div class="ex-fig" data-fig="${e.anim}"></div>
+      <div class="ex-media${PHOTOS.has(e.id) ? " has-photo" : ""}">
+        ${PHOTOS.has(e.id) ? `<img class="ex-photo" src="images/ex/${e.id}.webp" alt="${esc(e.name)}: start and end position with the working muscles in red" loading="lazy">` : ""}
+        <div class="ex-fig" data-fig="${e.anim}"></div></div>
       <div class="ex-info"><div class="eyebrow">${CAT[e.cat].name}${e.equip ? " · " + e.equip : ""}</div><h2>${esc(e.name)}</h2><p class="lead">${esc(e.desc)}</p>
         <button class="btn voice-btn" data-act="speak" data-ex="${e.id}">${ICON.voice}Listen to the coach</button>
         <div class="section-title">Muscles worked</div>${MuscleMap.svg(e.muscles)}<div class="chips">${e.muscles.map(m => `<span class="pill on">${esc(m)}</span>`).join("")}</div>
