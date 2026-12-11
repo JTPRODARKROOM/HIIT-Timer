@@ -239,13 +239,14 @@
     sheetHost.hidden = true; sheetHost.innerHTML = ""; document.body.classList.remove("has-sheet");
     const cb = sheetOnClose; sheetOnClose = null; if (cb && !silent) cb();
   }
-  const PHOTOS = new Set(window.EX_PHOTOS || []);
+  // Realistic model: two aligned frames (start, end) cross-faded in a loop, working muscles lit.
+  const MODELS = new Set(window.EX_MODELS || []);
+  const modelHTML = e => `<span class="model" role="img" aria-label="${esc(e.name)}: correct form, start to end, working muscles highlighted"><img src="images/model/${e.id}-a.webp" alt="" decoding="async"><img class="m-b" src="images/model/${e.id}-b.webp" alt="" decoding="async"></span>`;
   function sheetExercise(exId, onClose) {
     const e = EX[exId]; if (!e) return;
     openSheet(`<div class="ex-sheet" style="--c:${CAT[e.cat].color}">
-      <div class="ex-media${PHOTOS.has(e.id) ? " has-photo" : ""}">
-        ${PHOTOS.has(e.id) ? `<img class="ex-photo" src="images/ex/${e.id}.webp" alt="${esc(e.name)}: start and end position with the working muscles in red" loading="lazy">` : ""}
-        <div class="ex-fig" data-fig="${e.anim}"></div></div>
+      <div class="ex-media">
+        ${MODELS.has(e.id) ? `<div class="ex-model">${modelHTML(e)}</div>` : `<div class="ex-fig" data-fig="${e.anim}"></div>`}</div>
       <div class="ex-info"><div class="eyebrow">${CAT[e.cat].name}${e.equip ? " · " + e.equip : ""}</div><h2>${esc(e.name)}</h2><p class="lead">${esc(e.desc)}</p>
         <button class="btn voice-btn" data-act="speak" data-ex="${e.id}">${ICON.voice}Listen to the coach</button>
         <div class="section-title">Muscles worked</div>${MuscleMap.svg(e.muscles)}<div class="chips">${e.muscles.map(m => `<span class="pill on">${esc(m)}</span>`).join("")}</div>
@@ -310,7 +311,7 @@
         <button class="icon-btn" data-act="p-sound" id="pSound" aria-label="Toggle sound">${S.voice || S.fx ? ICON.sound : ICON.mute}</button></header>
       <div class="p-body"><div class="p-main">
         <div class="ringwrap"><svg class="ring" viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="46"/><circle class="ring-fg" id="pRing" cx="50" cy="50" r="46" pathLength="100"/></svg>
-          <div class="p-fig" id="pFig"></div></div>
+          <div class="p-fig" id="pFig"></div><div class="p-model" id="pModel" hidden></div></div>
         <div class="p-phase" id="pPhase"></div><h2 class="p-name" id="pName"></h2>
         <div class="p-timer" id="pTimer" role="timer"></div><div class="p-sub" id="pSub"></div>
         <div class="p-prog"><div class="bar"><i id="pFill"></i></div><div class="p-prog-meta"><span id="pElapsed">0:00</span><span id="pTotal">${fmt(P.total)}</span></div></div>
@@ -470,6 +471,9 @@
     const cur = isWork ? st : st.upcoming;
     $("#pMeta").textContent = `${P.plan.rounds > 1 ? `Round ${cur.round} of ${P.plan.rounds} · ` : ""}Exercise ${cur.idx + 1} of ${P.plan.items.length}`;
     P.fig.set(st.ex.anim); P.fig.speed(isWork && P.running ? 1 : 0.6); P.fig.play();
+    const pm = $("#pModel"), hasModel = MODELS.has(st.ex.id);
+    if (pm.dataset.ex !== (hasModel ? st.ex.id : "")) { pm.dataset.ex = hasModel ? st.ex.id : ""; pm.innerHTML = hasModel ? modelHTML(st.ex) : ""; }
+    pm.hidden = !hasModel; $("#pFig").style.visibility = hasModel ? "hidden" : "";
     $("#pMain").innerHTML = P.running ? (st.dur == null ? `${ICON.check}<span>Done</span>` : `${ICON.pause}<span>Pause</span>`) : `${ICON.play}<span>${P.started ? "Resume" : "Start"}</span>`;
     $("#pMore").hidden = isWork || !P.started;
     $("#pSound").innerHTML = S.voice || S.fx ? ICON.sound : ICON.mute;
