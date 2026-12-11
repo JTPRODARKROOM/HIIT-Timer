@@ -1,13 +1,13 @@
 {
-  "name": "HIIT Timer | 10 Minute Full Body",
+  "name": "HIIT Timer | Voice-Guided Workouts",
   "short_name": "HIIT Timer",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#07070a",
   "theme_color": "#07070a",
-  "description": "Premium 10 minute full body HIIT workout timer with sound cues and vibration feedback.",
-  "orientation": "portrait-primary",
+  "description": "Voice-guided HIIT, warm-up, boxing and weight training timer with animated exercise guides.",
+  "orientation": "any",
   "icons": [
     {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]

@@ -1,10 +1,15 @@
-const CACHE="hiit-timer-v4";
-const ASSETS=["./","./index.html","./manifest.json","./icon.svg"];
+const CACHE="hiit-timer-v5",VOICE="hiit-voice-v1";
+const ASSETS=["./","./index.html","./manifest.json","./icon.svg","./css/app.css","./js/voice-manifest.js","./js/data.js","./js/figure.js","./js/audio.js","./js/app.js"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&key!==VOICE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
-  if(event.request.method!=="GET")return;
-  event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
-    const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));return response;
-  }).catch(()=>caches.match("./index.html"))));
+  const req=event.request;
+  if(req.method!=="GET"||new URL(req.url).origin!==location.origin)return;
+  // Voice clips never change: serve from cache first.
+  if(req.url.includes("/audio/voice/")){
+    event.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(res=>{if(res.ok){const copy=res.clone();caches.open(VOICE).then(c=>c.put(req,copy));}return res;})));
+    return;
+  }
+  // App files: use the network when online so updates arrive, fall back to the cache offline.
+  event.respondWith(fetch(req).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}return res;}).catch(()=>caches.match(req).then(hit=>hit||caches.match("./index.html"))));
 });
