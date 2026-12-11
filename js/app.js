@@ -75,14 +75,14 @@
   }
   const planSeconds = plan => buildSteps(plan, 0).steps.reduce((a, s) => a + estimate(s), 0);
   const itemSummary = it => {
-    const w = it.mode === "reps" ? `${it.reps} reps` : `${it.work}s`;
-    return `${it.sets > 1 ? it.sets + " × " : ""}${w}${it.kg ? " · " + it.kg + " kg" : ""}${it.rest ? " · rest " + it.rest + "s" : ""}`;
+    const w = it.mode === "reps" ? `${it.reps} reps` : `${it.work} sec`;
+    return `${it.sets > 1 ? it.sets + " × " : ""}${w}${it.kg ? " · " + it.kg + " kg" : ""}${it.rest ? " · rest " + it.rest + " sec" : ""}`;
   };
 
   /* ---------- small UI helpers ---------- */
   let figs = [];
   const killFigs = root => { figs = figs.filter(f => { if (!root || root.contains(f.host)) { f.c.destroy(); return false; } return true; }); };
-  const mountFigs = root => $$("[data-fig]", root).forEach(host => figs.push({ host, c: Figure.mount(host, host.dataset.fig) }));
+  const mountFigs = root => $$("[data-fig]", root).forEach(host => figs.push({ host, c: Figure.mount(host, host.dataset.fig, host.classList.contains("thumb") ? { fps: 24 } : null) }));
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1900); }
   const vibrate = p => { if (S.vibrate && navigator.vibrate) navigator.vibrate(p); };
   const go = hash => { if (location.hash === hash) route(); else location.hash = hash; };
@@ -133,7 +133,7 @@
     app.innerHTML = `<main class="page" style="--c:${c.color}">${topbar("#/", "")}
       <section class="hello"><div class="eyebrow">${c.tag}</div><h1>${c.name}</h1><p class="sub">${c.blurb}</p></section>
       <section class="plans">${plans.map(p => `<a class="plan glass" href="#/p/${p.id}">
-          <div class="plan-thumbs">${p.items.slice(0, 3).map(it => `<span class="thumb">${Figure.still(EX[it.ex].anim)}</span>`).join("")}</div>
+          <div class="plan-thumbs">${p.items.slice(0, 3).map(it => `<span class="thumb" data-fig="${EX[it.ex].anim}"></span>`).join("")}</div>
           <div class="plan-txt"><h2>${esc(p.name)}${p.custom ? '<span class="tag">Custom</span>' : p.edited ? '<span class="tag">Edited</span>' : ""}</h2><p>${esc(p.sub || "")}</p>
           <div class="meta"><span>${ICON.clock}${fmtMin(planSeconds(p))}</span><span>${p.items.length} exercises</span>${p.rounds > 1 ? `<span>${p.rounds} rounds</span>` : ""}</div></div>
           <span class="cat-go">${ICON.chev}</span></a>`).join("")}
@@ -149,7 +149,7 @@
     const uniform = (arr, f) => (arr.length && arr.every(it => it[f] === arr[0][f]) ? arr[0][f] : "–");
     app.innerHTML = `<main class="page plan-page" style="--c:${c.color}" data-plan="${esc(id)}">${topbar("#/c/" + p.cat, c.name)}
       <section class="hello"><div class="eyebrow">${c.tag}</div><h1>${esc(p.name)}</h1><p class="sub">${esc(p.sub || "")}</p>
-        <div class="meta big"><span>${ICON.clock}${fmt(planSeconds(p))}</span><span>${p.items.length} exercises</span><span>${p.rounds} round${p.rounds > 1 ? "s" : ""}</span></div>
+        <div class="meta big"><span>${ICON.clock}${fmt(planSeconds(p) + S.prep)}</span><span>${p.items.length} exercises</span><span>${p.rounds} round${p.rounds > 1 ? "s" : ""}</span></div>
         <div class="plan-actions">
           <button class="chip" data-act="rename">${ICON.edit}Rename</button>
           <button class="chip" data-act="duplicate">${ICON.copy}Duplicate</button>
@@ -158,9 +158,9 @@
       <div class="plan-grid">
         <section class="card glass globals"><div class="section-title">Session settings</div>
           ${stepper("Rounds", "rounds", p.rounds, "")}
-          ${stepper("Rest between rounds", "roundRest", p.roundRest, "s")}
-          ${timed.length > 1 ? stepper("All work times", "allWork", uniform(timed, "work"), "s") : ""}
-          ${p.items.length > 1 ? stepper("All rests", "allRest", uniform(p.items, "rest"), "s") : ""}
+          ${stepper("Round rest", "roundRest", p.roundRest, "sec")}
+          ${timed.length > 1 ? stepper("All work times", "allWork", uniform(timed, "work"), "sec") : ""}
+          ${p.items.length > 1 ? stepper("All rests", "allRest", uniform(p.items, "rest"), "sec") : ""}
           <p class="footnote">Tap an exercise to change its time, reps, sets, rest or weight. Tap any number to type an exact value.</p>
         </section>
         <section class="card glass"><div class="section-head"><div class="section-title">Exercises</div><span class="pill">in order</span></div>
@@ -174,14 +174,14 @@
   function itemRow(p, it, i) {
     const e = EX[it.ex], open = i === openItem;
     return `<li class="item ${open ? "open" : ""}">
-      <button class="item-main" data-act="toggle" data-i="${i}" aria-expanded="${open}"><span class="num">${i + 1}</span><span class="thumb">${Figure.still(e.anim)}</span>
+      <button class="item-main" data-act="toggle" data-i="${i}" aria-expanded="${open}"><span class="num">${i + 1}</span><span class="thumb" data-fig="${e.anim}"></span>
         <span class="item-txt"><b>${esc(e.name)}</b><small>${itemSummary(it)}</small></span><span class="chev">${ICON.down}</span></button>
       ${open ? `<div class="editor">
         <div class="seg" role="group" aria-label="Count by"><button data-act="mode" data-i="${i}" data-v="time" class="${it.mode !== "reps" ? "on" : ""}">Timed</button><button data-act="mode" data-i="${i}" data-v="reps" class="${it.mode === "reps" ? "on" : ""}">Reps</button></div>
         <div class="fields">
-          ${it.mode === "reps" ? stepper("Reps", "reps", it.reps, "", i) : stepper("Work", "work", it.work, "s", i)}
+          ${it.mode === "reps" ? stepper("Reps", "reps", it.reps, "", i) : stepper("Work", "work", it.work, "sec", i)}
           ${stepper("Sets", "sets", it.sets, "", i)}
-          ${stepper("Rest after", "rest", it.rest, "s", i)}
+          ${stepper("Rest after", "rest", it.rest, "sec", i)}
           ${stepper("Weight", "kg", it.kg || 0, "kg", i)}
         </div>
         <div class="row-actions"><button class="chip" data-act="howto" data-ex="${e.id}">${ICON.info}How to do it</button><span class="grow"></span>
@@ -231,7 +231,8 @@
     let cat = startCat || "all", q = "";
     const draw = () => {
       const list = EXERCISES.filter(e => (cat === "all" || e.cat === cat) && (!q || e.name.toLowerCase().includes(q)));
-      $("#pickList").innerHTML = list.map(e => `<button class="pick" data-pick="${e.id}"><span class="thumb">${Figure.still(e.anim)}</span><span class="item-txt"><b>${esc(e.name)}</b><small>${esc(e.muscles.slice(0, 3).join(" · "))}</small></span><span class="pill" style="--c:${CAT[e.cat].color}">${CAT[e.cat].name}</span></button>`).join("") || '<p class="empty">Nothing matches that search.</p>';
+      $("#pickList").innerHTML = list.map(e => `<button class="pick" data-pick="${e.id}"><span class="thumb" data-fig="${e.anim}"></span><span class="item-txt"><b>${esc(e.name)}</b><small>${esc(e.muscles.slice(0, 3).join(" · "))}</small></span><span class="pill" style="--c:${CAT[e.cat].color}">${CAT[e.cat].name}</span></button>`).join("") || '<p class="empty">Nothing matches that search.</p>';
+      killFigs($("#pickList")); mountFigs($("#pickList"));
       $$("#pickTabs button").forEach(b => b.classList.toggle("on", b.dataset.cat === cat));
     };
     openSheet(`<h2 class="sheet-title">${esc(title)}</h2><input id="pickQ" class="search" type="search" placeholder="Search exercises" aria-label="Search exercises">
@@ -284,7 +285,7 @@
         <button class="icon-btn" data-act="p-sound" id="pSound" aria-label="Toggle sound">${S.voice || S.fx ? ICON.sound : ICON.mute}</button></header>
       <div class="p-body"><div class="p-main">
         <div class="ringwrap"><svg class="ring" viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="46"/><circle class="ring-fg" id="pRing" cx="50" cy="50" r="46" pathLength="100"/></svg>
-          <div class="p-fig" id="pFig"></div><div class="p-badge" id="pBadge"></div></div>
+          <div class="p-fig" id="pFig"></div></div>
         <div class="p-phase" id="pPhase"></div><h2 class="p-name" id="pName"></h2>
         <div class="p-timer" id="pTimer" role="timer"></div><div class="p-sub" id="pSub"></div>
         <div class="p-prog"><div class="bar"><i id="pFill"></i></div><div class="p-prog-meta"><span id="pElapsed">0:00</span><span id="pTotal">${fmt(P.total)}</span></div></div>
@@ -294,11 +295,10 @@
         <button class="chip p-more" id="pMore" data-act="p-more" hidden>${ICON.plus}15 seconds rest</button>
       </div><aside class="p-side">
         <div class="nextcard glass" id="pNext"></div>
-        <div class="card glass p-listcard"><div class="section-head"><div class="section-title">Session map</div><span class="pill">${P.work.length} sets</span></div><ol class="p-list" id="pList">${P.work.map(w => `<li data-n="${w.n}"><span class="num">${plan.rounds > 1 ? w.round + "." : ""}${w.idx + 1}</span><b>${esc(w.ex.name)}</b><small>${w.sets > 1 ? `set ${w.set}/${w.sets} · ` : ""}${w.dur != null ? w.dur + "s" : w.item.reps + " reps"}</small></li>`).join("")}</ol></div>
+        <div class="card glass p-listcard"><div class="section-head"><div class="section-title">Session map</div><span class="pill">${P.work.length} sets</span></div><ol class="p-list" id="pList">${P.work.map(w => `<li data-n="${w.n}"><span class="num">${plan.rounds > 1 ? w.round + "." : ""}${w.idx + 1}</span><b>${esc(w.ex.name)}</b><small>${w.sets > 1 ? `Set ${w.set} of ${w.sets} · ` : ""}${w.dur != null ? w.dur + " sec" : w.item.reps + " reps"}</small></li>`).join("")}</ol></div>
       </aside></div>
       <div class="p-done" id="pDone" hidden></div></div>`;
     P.fig = Figure.mount($("#pFig"), P.steps[0].ex.anim);
-    P.fig.pause();
     enterStep(0, true);
     if (autoStart) { autoStart = false; playerStart(); }
   }
@@ -396,7 +396,6 @@
     if (secs >= 30) store.history.push({ t: Date.now(), plan: P.plan.id, name: P.plan.name, cat: P.plan.cat, secs });
     if (store.history.length > 400) store.history = store.history.slice(-400);
     save();
-    P.fig.pause();
     const d = $("#pDone"); d.hidden = false;
     d.innerHTML = `<div class="done-card glass"><div class="done-ic">${ICON.check}</div><div class="eyebrow">Workout complete</div><h2>Great job!</h2><p class="sub">${esc(P.plan.name)}</p>
       <div class="strip"><div class="stat"><div class="stat-label">Time</div><div class="stat-value">${fmt(secs)}</div></div><div class="stat"><div class="stat-label">Sets done</div><div class="stat-value">${P.work.length}</div></div><div class="stat"><div class="stat-label">This week</div><div class="stat-value">${weekStats().count}</div></div></div>
@@ -442,20 +441,19 @@
     el.className = `player phase-${st.kind}${P.running ? " running" : ""}${st.dur == null ? " reps" : ""}`;
     $("#pPhase").textContent = !P.started ? "Ready" : !P.running && !P.finished ? "Paused" : st.kind === "prep" ? "Get ready · first up" : isWork ? "Work" : "Rest · next up";
     $("#pName").textContent = st.ex.name;
-    $("#pBadge").textContent = "Up next";
-    $("#pBadge").hidden = isWork;
     if (st.dur != null) $("#pSub").textContent = isWork ? subText(st) : subText(st.upcoming) || "Breathe and get set";
     const cur = isWork ? st : st.upcoming;
-    $("#pMeta").textContent = `${P.plan.rounds > 1 ? `Round ${cur.round}/${P.plan.rounds} · ` : ""}Exercise ${cur.idx + 1}/${P.plan.items.length}`;
-    P.fig.set(st.ex.anim); P.fig.speed(isWork ? 1 : 0.55);
-    if (P.running) P.fig.play(); else P.fig.pause();
+    $("#pMeta").textContent = `${P.plan.rounds > 1 ? `Round ${cur.round} of ${P.plan.rounds} · ` : ""}Exercise ${cur.idx + 1} of ${P.plan.items.length}`;
+    P.fig.set(st.ex.anim); P.fig.speed(isWork && P.running ? 1 : 0.6); P.fig.play();
     $("#pMain").innerHTML = P.running ? (st.dur == null ? `${ICON.check}<span>Done</span>` : `${ICON.pause}<span>Pause</span>`) : `${ICON.play}<span>${P.started ? "Resume" : "Start"}</span>`;
     $("#pMore").hidden = isWork || !P.started;
     $("#pSound").innerHTML = S.voice || S.fx ? ICON.sound : ICON.mute;
     /* "next" card: the exercise after the one on screen */
     const after = P.work[cur.n + 1];
-    $("#pNext").innerHTML = after ? `<span class="thumb lg">${Figure.still(after.ex.anim)}</span><span class="item-txt"><small>${isWork ? "Next" : "Then"}</small><b>${esc(after.ex.name)}</b><small>${after.sets > 1 ? `set ${after.set}/${after.sets} · ` : ""}${after.dur != null ? after.dur + " seconds" : after.item.reps + " reps"}${after.round !== cur.round ? ` · round ${after.round}` : ""}</small></span>`
+    $("#pNext").innerHTML = after ? `<span class="thumb lg" data-fig="${after.ex.anim}"></span><span class="item-txt"><small>${isWork ? "Next" : "Then"}</small><b>${esc(after.ex.name)}</b><small>${after.sets > 1 ? `Set ${after.set} of ${after.sets} · ` : ""}${after.dur != null ? after.dur + " sec" : after.item.reps + " reps"}${after.round !== cur.round ? ` · Round ${after.round}` : ""}</small></span>`
       : `<span class="thumb lg fin">${ICON.check}</span><span class="item-txt"><small>${isWork ? "Next" : "Then"}</small><b>Finish</b><small>Last one — give it everything</small></span>`;
+    if (P.nextFig) P.nextFig.destroy();
+    P.nextFig = after ? Figure.mount($("#pNext .thumb"), after.ex.anim, { fps: 24 }) : null;
     $$("#pList li").forEach(li => { const n = Number(li.dataset.n); li.classList.toggle("active", n === cur.n); li.classList.toggle("done", n < cur.n); });
     const act = $("#pList li.active"); if (act && act.offsetParent) { const box = $("#pList"); box.scrollTop = act.offsetTop - box.offsetTop - box.clientHeight / 2 + act.clientHeight / 2; }
   }
@@ -472,7 +470,7 @@
   }
   function teardown() {
     if (!P) return;
-    clearInterval(P.timer); cancelAnimationFrame(P.raf); wakeOff(); Sound.stopVoice(); if (P.fig) P.fig.destroy();
+    clearInterval(P.timer); cancelAnimationFrame(P.raf); wakeOff(); Sound.stopVoice(); if (P.fig) P.fig.destroy(); if (P.nextFig) P.nextFig.destroy();
     P = null;
   }
 

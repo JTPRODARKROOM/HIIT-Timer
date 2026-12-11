@@ -154,26 +154,37 @@
   }
 
   /* live animation inside `host`. Returns a small controller. */
-  function mount(host, key) {
+  function mount(host, key, opt) {
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "fig"); svg.setAttribute("viewBox", "0 -12 200 204"); svg.setAttribute("aria-hidden", "true");
     host.textContent = ""; host.appendChild(svg);
-    let anim = get(key), playing = true, raf = 0, t0 = performance.now(), held = 0, speed = 1, dead = false;
-    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const gap = opt && opt.fps ? 1000 / opt.fps - 4 : 0;
+    let anim = get(key), playing = true, raf = 0, t0 = performance.now(), held = 0, speed = 1, dead = false, visible = true, last = -1e9, io = null;
+    const render = t => {
+      const html = markup(anim, poseAt(anim, t));
+      try { svg.innerHTML = html; } catch (e) { /* very old browsers */
+        const d = new DOMParser().parseFromString(`<svg xmlns="${NS}">${html}</svg>`, "image/svg+xml").documentElement;
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        while (d.firstChild) svg.appendChild(document.importNode(d.firstChild, true)), d.removeChild(d.firstChild);
+      }
+    };
     const draw = now => {
       if (dead) return;
-      const t = playing ? (now - t0) / (anim.dur / speed) : held;
-      svg.innerHTML = markup(anim, poseAt(anim, t));
-      if (playing && !reduce) raf = requestAnimationFrame(draw);
+      if (playing) raf = requestAnimationFrame(draw);
+      if (playing && (!visible || now - last < gap)) return;
+      last = now;
+      render(playing ? (now - t0) / (anim.dur / speed) : held);
     };
-    const kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
+    const kick = () => { cancelAnimationFrame(raf); last = -1e9; raf = requestAnimationFrame(draw); };
+    render(0.15);
+    if (window.IntersectionObserver) { io = new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; }); io.observe(host); }
     kick();
     return {
-      set(k) { if (get(k) !== anim) { anim = get(k); t0 = performance.now(); } kick(); },
-      play() { if (!playing) { playing = true; t0 = performance.now() - held * (anim.dur / speed); } kick(); },
-      pause() { if (playing) { held = ((performance.now() - t0) / (anim.dur / speed)) % 1; playing = false; } kick(); },
-      speed(v) { const now = performance.now(), t = (now - t0) / (anim.dur / speed); speed = v; t0 = now - t * (anim.dur / speed); },
-      destroy() { dead = true; cancelAnimationFrame(raf); host.textContent = ""; }
+      set(k) { if (get(k) !== anim) { anim = get(k); t0 = performance.now(); kick(); } },
+      play() { if (!playing) { playing = true; t0 = performance.now() - held * (anim.dur / speed); kick(); } },
+      pause() { if (playing) { held = ((performance.now() - t0) / (anim.dur / speed)) % 1; playing = false; kick(); } },
+      speed(v) { if (v === speed) return; const now = performance.now(), t = (now - t0) / (anim.dur / speed); speed = v; t0 = now - t * (anim.dur / speed); },
+      destroy() { dead = true; cancelAnimationFrame(raf); if (io) io.disconnect(); host.textContent = ""; }
     };
   }
 
