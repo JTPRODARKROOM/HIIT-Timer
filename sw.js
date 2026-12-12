@@ -1,5 +1,5 @@
-const CACHE="hiit-timer-v15",VOICE="hiit-voice-v1";
-const ASSETS=["./","./index.html","./manifest.json","./icon.svg","./css/app.css","./js/voice-manifest.js","./js/photo-manifest.js","./js/data.js","./js/figure.js","./js/audio.js","./js/app.js"];
+const CACHE="hiit-timer-v16",VOICE="hiit-voice-v1";
+const ASSETS=["./","./index.html","./manifest.json","./icon.svg","./icon-180.png","./icon-192.png","./css/app.css","./js/voice-manifest.js","./js/photo-manifest.js","./js/data.js","./js/figure.js","./js/audio.js","./js/app.js"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&key!==VOICE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{

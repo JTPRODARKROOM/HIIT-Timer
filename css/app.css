@@ -216,7 +216,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .control.primary{background:var(--ph);border-color:transparent;color:#081006;box-shadow:0 12px 34px color-mix(in srgb,var(--ph) 24%,transparent)}
 .control.primary:hover{background:var(--ph);filter:brightness(1.07)}
 .p-more{margin-top:12px}
-.p-side{width:min(560px,100%);display:grid;gap:16px;align-content:start}
+.p-side{width:min(560px,100%);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
 .nextcard{display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px 16px;text-align:left}
 .nextcard small:first-child{text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:800;color:var(--ph)}
 .p-list{display:grid;gap:4px;max-height:44dvh;overflow:auto;position:relative}
