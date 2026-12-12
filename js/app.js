@@ -30,7 +30,7 @@
     edit: I('<path d="M4 20h4L19 9l-4-4L4 16v4Z"/>'), voice: I('<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
     brand: I('<path d="M7 4h10M5 8h14M7 20h10M5 16h14"/><path d="M9 4v16M15 4v16"/>', 'stroke-width="2.5"')
   };
-  const CAT_FIG = { hiit: "jumpSquats", weights: "overheadPress" };
+  const CAT_IMG = { hiit: "jump-squats", weights: "barbell-squat" };
 
   /* ---------- storage ---------- */
   const KEY = "hiit-pro-v1";
@@ -124,7 +124,7 @@
     }).join("");
     const tp = WEEK[today] && getPlan(WEEK[today]);
     const todayRow = tp
-      ? `<a class="today-row" href="#/p/${tp.id}" style="--c:${CAT[tp.cat].color}"><span class="thumb lg" data-fig="${EX[tp.items[0].ex].anim}"></span>
+      ? `<a class="today-row" href="#/p/${tp.id}" style="--c:${CAT[tp.cat].color}">${thumb(EX[tp.items[0].ex], "lg")}
           <span class="item-txt"><small class="eyebrow">Today · ${DAYS[today]}</small><b>${esc(tp.name)}</b><small>${fmtMin(planSeconds(tp))} · ${tp.items.length} exercises</small></span><span class="cat-go">${ICON.chev}</span></a>`
       : `<div class="today-row"><span class="thumb lg fin">${ICON.check}</span><span class="item-txt"><small class="eyebrow">Today · ${DAYS[today]}</small><b>Rest day</b><small>Walk, stretch and sleep well. Muscles grow today.</small></span></div>`;
     return `<section class="card glass week"><div class="section-head"><div class="section-title">Your week</div><span class="pill">4 gym · 2 HIIT · 1 rest</span></div>
@@ -137,7 +137,7 @@
         <p class="sub">Follow your week, or pick any plan below.</p></section>
       ${weekCard()}
       <section class="cats">${CATEGORIES.map(c => `<a class="cat glass" href="#/c/${c.id}" style="--c:${c.color}">
-        <div class="cat-fig" data-fig="${CAT_FIG[c.id]}"></div>
+        <div class="cat-fig"><img src="images/thumb/${CAT_IMG[c.id]}.webp" alt="" decoding="async"></div>
         <div class="cat-txt"><div class="eyebrow">${c.tag}</div><h2>${c.name}</h2><p>${c.blurb}</p>
         <span class="pill">${plansFor(c.id).length} plans</span></div><span class="cat-go">${ICON.chev}</span></a>`).join("")}</section>
       <section class="strip">
@@ -157,7 +157,7 @@
     app.innerHTML = `<main class="page" style="--c:${c.color}">${topbar("#/", "")}
       <section class="hello"><div class="eyebrow">${c.tag}</div><h1>${c.name}</h1><p class="sub">${c.blurb}</p></section>
       <section class="plans">${plans.map(p => `<a class="plan glass" href="#/p/${p.id}">
-          <div class="plan-thumbs">${p.items.slice(0, 3).map(it => `<span class="thumb" data-fig="${EX[it.ex].anim}"></span>`).join("")}</div>
+          <div class="plan-thumbs">${p.items.slice(0, 3).map(it => `${thumb(EX[it.ex])}`).join("")}</div>
           <div class="plan-txt"><h2>${esc(p.name)}${p.custom ? '<span class="tag">Custom</span>' : p.edited ? '<span class="tag">Edited</span>' : ""}</h2><p>${esc(p.sub || "")}</p>
           <div class="meta"><span>${ICON.clock}${fmtMin(planSeconds(p))}</span><span>${p.items.length} exercises</span>${p.rounds > 1 ? `<span>${p.rounds} rounds</span>` : ""}</div></div>
           <span class="cat-go">${ICON.chev}</span></a>`).join("")}
@@ -198,7 +198,7 @@
   function itemRow(p, it, i) {
     const e = EX[it.ex], open = i === openItem;
     return `<li class="item ${open ? "open" : ""}">
-      <button class="item-main" data-act="toggle" data-i="${i}" aria-expanded="${open}"><span class="num">${i + 1}</span><span class="thumb" data-fig="${e.anim}"></span>
+      <button class="item-main" data-act="toggle" data-i="${i}" aria-expanded="${open}"><span class="num">${i + 1}</span>${thumb(e)}
         <span class="item-txt"><b>${esc(e.name)}</b><small>${itemSummary(it)}</small></span><span class="chev">${ICON.down}</span></button>
       ${open ? `<div class="editor">
         <div class="seg" role="group" aria-label="Count by"><button data-act="mode" data-i="${i}" data-v="time" class="${it.mode !== "reps" ? "on" : ""}">Timed</button><button data-act="mode" data-i="${i}" data-v="reps" class="${it.mode === "reps" ? "on" : ""}">Reps</button></div>
@@ -228,10 +228,10 @@
 
   /* ---------- sheets ---------- */
   let sheetOnClose = null;
-  function openSheet(html, cls, onClose) {
+  function openSheet(title, html, cls, onClose) {
     closeSheet(true);
     sheetOnClose = onClose || null;
-    sheetHost.innerHTML = `<div class="sheet-back" data-act="close-sheet"></div><div class="sheet glass ${cls || ""}" role="dialog" aria-modal="true"><button class="icon-btn sheet-x" data-act="close-sheet" aria-label="Close">${ICON.close}</button>${html}</div>`;
+    sheetHost.innerHTML = `<div class="sheet-back" data-act="close-sheet"></div><div class="sheet glass ${cls || ""}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header class="sheet-head"><h2>${esc(title)}</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${ICON.close}</button></header><div class="sheet-body">${html}</div></div>`;
     sheetHost.hidden = false; document.body.classList.add("has-sheet");
     mountFigs(sheetHost);
   }
@@ -244,14 +244,19 @@
   // Realistic model: two aligned frames (start, end) cross-faded in a loop, working muscles lit.
   const MODELS = new Set(window.EX_MODELS || []);
   const modelHTML = e => `<span class="model" role="img" aria-label="${esc(e.name)}: correct form, start to end, working muscles highlighted"><img src="images/model/${e.id}-a.webp" alt="" decoding="async"><img class="m-b" src="images/model/${e.id}-b.webp" alt="" decoding="async"></span>`;
+  const thumb = (e, cls) => MODELS.has(e.id) ? `<span class="thumb ph${cls ? " " + cls : ""}"><img src="images/thumb/${e.id}.webp" alt="" width="160" height="160" loading="lazy" decoding="async"></span>` : `<span class="thumb${cls ? " " + cls : ""}" data-fig="${e.anim}"></span>`;
   function sheetExercise(exId, onClose) {
     const e = EX[exId]; if (!e) return;
-    openSheet(`<div class="ex-sheet" style="--c:${CAT[e.cat].color}">
+    openSheet(CAT[e.cat].name + (e.equip ? " · " + e.equip : ""), `<div class="ex-sheet" style="--c:${CAT[e.cat].color}">
       <div class="ex-media">
         ${MODELS.has(e.id) ? `<div class="ex-model">${modelHTML(e)}</div>` : `<div class="ex-fig" data-fig="${e.anim}"></div>`}</div>
-      <div class="ex-info"><div class="eyebrow">${CAT[e.cat].name}${e.equip ? " · " + e.equip : ""}</div><h2>${esc(e.name)}</h2><p class="lead">${esc(e.desc)}</p>
+      <div class="ex-info"><h2>${esc(e.name)}</h2><p class="lead">${esc(e.desc)}</p>
         <button class="btn voice-btn" data-act="speak" data-ex="${e.id}">${ICON.voice}Listen to the coach</button>
-        <div class="section-title">Muscles worked</div>${MuscleMap.svg(e.muscles)}<div class="chips">${e.muscles.map(m => `<span class="pill on">${esc(m)}</span>`).join("")}</div>
+        <div class="section-title">Muscles worked</div>
+        <figure class="mm"><img src="images/muscles/${e.id}.webp" width="760" height="672" alt="Front and back of the body with the muscles used in ${esc(e.name)} highlighted" loading="lazy" decoding="async">
+          <figcaption><span>Front</span><span>Back</span></figcaption>
+          <div class="mm-key"><span><i></i>Main muscle</span><span><i class="k2"></i>Also working</span></div></figure>
+        <div class="chips">${e.muscles.map((m, i) => `<span class="pill${i ? "" : " on"}">${esc(m)}</span>`).join("")}</div>
         <div class="section-title">How to do it</div><ol class="steps">${e.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
         <div class="tip"><b>Coach tip</b>${esc(e.tip)}</div></div></div>`, "wide", onClose);
   }
@@ -259,11 +264,11 @@
     let cat = startCat || "all", q = "";
     const draw = () => {
       const list = EXERCISES.filter(e => (cat === "all" || e.cat === cat) && (!q || e.name.toLowerCase().includes(q)));
-      $("#pickList").innerHTML = list.map(e => `<button class="pick" data-pick="${e.id}"><span class="thumb" data-fig="${e.anim}"></span><span class="item-txt"><b>${esc(e.name)}</b><small>${esc(e.muscles.slice(0, 3).join(" · "))}</small></span><span class="pill" style="--c:${CAT[e.cat].color}">${CAT[e.cat].name}</span></button>`).join("") || '<p class="empty">Nothing matches that search.</p>';
+      $("#pickList").innerHTML = list.map(e => `<button class="pick" data-pick="${e.id}">${thumb(e)}<span class="item-txt"><b>${esc(e.name)}</b><small>${esc(e.muscles.slice(0, 3).join(" · "))}</small></span><span class="pill" style="--c:${CAT[e.cat].color}">${CAT[e.cat].name}</span></button>`).join("") || '<p class="empty">Nothing matches that search.</p>';
       killFigs($("#pickList")); mountFigs($("#pickList"));
       $$("#pickTabs button").forEach(b => b.classList.toggle("on", b.dataset.cat === cat));
     };
-    openSheet(`<h2 class="sheet-title">${esc(title)}</h2><input id="pickQ" class="search" type="search" placeholder="Search exercises" aria-label="Search exercises">
+    openSheet(title, `<input id="pickQ" class="search" type="search" placeholder="Search exercises" aria-label="Search exercises">
       <div class="seg scroll" id="pickTabs"><button data-cat="all">All</button>${CATEGORIES.map(c => `<button data-cat="${c.id}">${c.name}</button>`).join("")}</div>
       <div class="pick-list" id="pickList"></div>`, "tall");
     draw();
@@ -275,8 +280,7 @@
     const tog = (k, label, hint) => `<label class="set-row"><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}</span><input type="checkbox" data-set="${k}" ${S[k] ? "checked" : ""}><i class="switch"></i></label>`;
     const sel = (k, label, opts) => `<div class="set-row"><span><b>${label}</b></span><div class="seg sm">${opts.map(([v, t]) => `<button data-setv="${k}" data-v="${v}" class="${String(S[k]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div></div>`;
     const rng = (k, label) => `<div class="set-row col"><span><b>${label}</b><em id="rv-${k}">${S[k]}%</em></span><input type="range" min="0" max="150" step="5" value="${S[k]}" data-range="${k}" aria-label="${label}"></div>`;
-    openSheet(`<h2 class="sheet-title">Timer &amp; voice settings</h2>
-      <div class="set-group"><div class="section-title">Coach voice</div>
+    openSheet("Timer & voice settings", `<div class="set-group"><div class="section-title">Coach voice</div>
         ${tog("voice", "Voice coach", "Announces each exercise, what's next, and counts you down")}
         ${tog("explain", "Explain each move", "Coach describes the next exercise during longer rests")}
         ${tog("halfway", "Halfway &amp; 10-second calls")}
@@ -481,10 +485,10 @@
     $("#pSound").innerHTML = S.voice || S.fx ? ICON.sound : ICON.mute;
     /* "next" card: the exercise after the one on screen */
     const after = P.work[cur.n + 1];
-    $("#pNext").innerHTML = after ? `<span class="thumb lg" data-fig="${after.ex.anim}"></span><span class="item-txt"><small>${isWork ? "Next" : "Then"}</small><b>${esc(after.ex.name)}</b><small>${after.sets > 1 ? `Set ${after.set} of ${after.sets} · ` : ""}${after.dur != null ? after.dur + " sec" : repTxt(after.item) + " reps"}${after.round !== cur.round ? ` · Round ${after.round}` : ""}</small></span>`
+    $("#pNext").innerHTML = after ? `${thumb(after.ex, "lg")}<span class="item-txt"><small>${isWork ? "Next" : "Then"}</small><b>${esc(after.ex.name)}</b><small>${after.sets > 1 ? `Set ${after.set} of ${after.sets} · ` : ""}${after.dur != null ? after.dur + " sec" : repTxt(after.item) + " reps"}${after.round !== cur.round ? ` · Round ${after.round}` : ""}</small></span>`
       : `<span class="thumb lg fin">${ICON.check}</span><span class="item-txt"><small>${isWork ? "Next" : "Then"}</small><b>Finish</b><small>Last one — give it everything</small></span>`;
     if (P.nextFig) P.nextFig.destroy();
-    P.nextFig = after ? Figure.mount($("#pNext .thumb"), after.ex.anim, { fps: 24 }) : null;
+    const nf = after && $("#pNext .thumb[data-fig]"); P.nextFig = nf ? Figure.mount(nf, after.ex.anim, { fps: 24 }) : null;
     $$("#pList li").forEach(li => { const n = Number(li.dataset.n); li.classList.toggle("active", n === cur.n); li.classList.toggle("done", n < cur.n); });
     const act = $("#pList li.active"); if (act && act.offsetParent) { const box = $("#pList"); box.scrollTop = act.offsetTop - box.offsetTop - box.clientHeight / 2 + act.clientHeight / 2; }
   }
