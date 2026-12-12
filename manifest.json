@@ -6,7 +6,7 @@
   "display": "standalone",
   "background_color": "#07070a",
   "theme_color": "#07070a",
-  "description": "Voice-guided HIIT, warm-up, boxing and weight training timer with animated exercise guides.",
+  "description": "Voice-guided weight training and HIIT timer with animated exercise guides.",
   "orientation": "any",
   "icons": [
     {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}

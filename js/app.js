@@ -30,7 +30,7 @@
     edit: I('<path d="M4 20h4L19 9l-4-4L4 16v4Z"/>'), voice: I('<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
     brand: I('<path d="M7 4h10M5 8h14M7 20h10M5 16h14"/><path d="M9 4v16M15 4v16"/>', 'stroke-width="2.5"')
   };
-  const CAT_FIG = { hiit: "jumpSquats", warmup: "armCircles", boxing: "jabCross", weights: "overheadPress" };
+  const CAT_FIG = { hiit: "jumpSquats", weights: "overheadPress" };
 
   /* ---------- storage ---------- */
   const KEY = "hiit-pro-v1";
@@ -38,6 +38,8 @@
   let store = { plans: {}, settings: {}, history: [] };
   try { const raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") store = Object.assign(store, raw); } catch (e) { /* fresh start */ }
   store.settings = Object.assign({}, DEFAULTS, store.settings);
+  // Sections were cut down to Weight Training and HIIT: drop saved edits of removed plans, refile own plans.
+  Object.keys(store.plans).forEach(id => { const p = store.plans[id]; if (!p || (!p.custom && !PLANS.some(x => x.id === id))) delete store.plans[id]; else if (!CAT[p.cat]) p.cat = "hiit"; });
   const S = store.settings;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast("Could not save on this device"); } };
   const syncSound = () => Sound.configure({ voice: S.voice, voiceVol: S.voiceVol / 100, fx: S.fx, fxVol: S.fxVol / 100 });
