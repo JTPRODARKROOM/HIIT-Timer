@@ -39,7 +39,7 @@
   try { const raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") store = Object.assign(store, raw); } catch (e) { /* fresh start */ }
   store.settings = Object.assign({}, DEFAULTS, store.settings);
   // Sections were cut down to Weight Training and HIIT: drop saved edits of removed plans, refile own plans.
-  Object.keys(store.plans).forEach(id => { const p = store.plans[id]; if (!p || (!p.custom && !PLANS.some(x => x.id === id))) delete store.plans[id]; else if (!CAT[p.cat]) p.cat = "hiit"; });
+  Object.keys(store.plans).forEach(id => { const p = store.plans[id]; const def = PLANS.find(x => x.id === id); if (!p || (!p.custom && (!def || (p.v || 1) !== (def.v || 1)))) delete store.plans[id]; else if (!CAT[p.cat]) p.cat = "hiit"; });
   const S = store.settings;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast("Could not save on this device"); } };
   const syncSound = () => Sound.configure({ voice: S.voice, voiceVol: S.voiceVol / 100, fx: S.fx, fxVol: S.fxVol / 100 });
