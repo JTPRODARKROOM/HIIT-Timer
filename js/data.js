@@ -347,7 +347,7 @@
   const PLANS = [
     { id: "hiit-fighter", cat: "hiit", name: "Fighter Conditioning", sub: "Wednesday · easy on sore legs", rounds: 4, roundRest: 45,
       items: [T("jab-cross", 30, 10), T("squats", 30, 10), T("push-ups", 30, 10), T("high-knees", 30, 10), T("speed-punches", 30, 10), T("plank", 30, 10)] },
-    { id: "hiit-shred", cat: "hiit", name: "Fat-Burn Intervals", sub: "Saturday · 30 on, 30 off, all out", rounds: 3, roundRest: 60,
+    { id: "hiit-shred", cat: "hiit", name: "Fat-Burn Intervals", sub: "Sunday · 30 on, 30 off, all out", rounds: 3, roundRest: 60,
       items: [T("burpees", 30, 30), T("jump-squats", 30, 30), T("mountain-climbers", 30, 30), T("skaters", 30, 30), T("push-ups", 30, 30), T("high-knees", 30, 30)] },
     { id: "gym-upper-a", cat: "weights", name: "Upper A · Chest & Back", sub: "Monday · heavy pressing and pulling", rounds: 1, roundRest: 0,
       items: [G("barbell-bench-press", 4, 6, 8, 150), G("lat-pulldown", 3, 8, 10, 120), G("overhead-press", 3, 8, 10, 120), G("seated-row", 3, 8, 12, 90),
@@ -358,13 +358,13 @@
     { id: "gym-upper-b", cat: "weights", name: "Upper B · V-Taper", sub: "Thursday · shoulders, lats and arms", rounds: 1, roundRest: 0,
       items: [G("incline-press", 4, 8, 12, 120), G("lat-pulldown", 3, 10, 12, 90), G("bent-over-row", 3, 8, 12, 90), G("lateral-raise", 4, 12, 20, 60),
         G("reverse-fly", 3, 12, 15, 60), G("triceps-extension", 3, 10, 12, 60), G("biceps-curl", 3, 10, 12, 60), G("wrist-curl", 2, 15, 20, 45)] },
-    { id: "gym-lower-b", cat: "weights", name: "Lower B · Glutes & Hamstrings", sub: "Friday · back of the legs", rounds: 1, roundRest: 0,
+    { id: "gym-lower-b", cat: "weights", name: "Lower B · Glutes & Hamstrings", sub: "Saturday · back of the legs", rounds: 1, roundRest: 0,
       items: [G("hip-thrust", 3, 8, 12, 120), G("leg-curl", 3, 10, 12, 90), G("leg-press", 3, 10, 12, 120), G("dumbbell-lunges", 2, 10, 12, 90),
         G("seated-calf-raise", 3, 12, 20, 60), { ex: "plank", mode: "time", work: 45, reps: 12, sets: 3, rest: 45, kg: 0 }] }
   ];
 
   /* weekly schedule, indexed by Date#getDay() (0 = Sunday). null = rest day */
-  const WEEK = [null, "gym-upper-a", "gym-lower-a", "hiit-fighter", "gym-upper-b", "gym-lower-b", "hiit-shred"];
+  const WEEK = ["hiit-shred", "gym-upper-a", "gym-lower-a", "hiit-fighter", "gym-upper-b", null, "gym-lower-b"];
 
   window.HIIT_DATA = { CATEGORIES, EXERCISES, PLANS, WEEK };
 })();
